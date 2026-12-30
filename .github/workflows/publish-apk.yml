@@ -1,0 +1,27 @@
+name: Publish Prorab APK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified APK
+        uses: actions/download-artifact@v4
+        with:
+          name: Prorab-APK
+          run-id: 52519011115
+          github-token: ${{ github.token }}
+      - name: Verify exact APK
+        run: echo "c3f188a397204fa676f3a780417f41b36e3677b30327c35a384fa8417acebf6d  Prorab.apk" | sha256sum -c -
+      - name: Publish direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v1.0.0-test Prorab.apk --target 1a9fd84f6393b3d639861aea140b5ad3f5d8ee11 --title "Прораб РДСБ — 1.0 (тестовая версия)" --notes "Android APK. Внутренние расценки импортируются отдельно. Тестовая сборка." --prerelease
