@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,6 +19,11 @@ jobs:
           gradle-version: '8.9'
       - name: Test calculations
         run: node tests/calculations.cjs
+      - name: Test enterprise screens
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install chromium
+          node tests/enterprise.cjs
       - uses: android-actions/setup-android@v3
         with:
           packages: ''
@@ -37,3 +42,12 @@ jobs:
           name: Prorab-APK
           path: Prorab.apk
           if-no-files-found: error
+      - name: Publish test release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view v2.0.0-test >/dev/null 2>&1; then
+            gh release create v2.0.0-test Prorab.apk --target "$GITHUB_SHA" --title "РДСБ | Предприятие 2.0 — тестовая" --notes "Офлайн-прототип. Импортируйте справочники локально. Серверная синхронизация и авторизация не подключены." --prerelease
+          fi

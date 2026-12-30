@@ -4,3 +4,6 @@ local.properties
 *.jks
 *.keystore
 *справочник*.json
+node_modules/
+package-lock.json
+*персонал*.json
